@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Conceptual TEM — Romería</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap');
+
+  :root {
+    --bg: #0a0a0e;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #2a2a3a;
+    --accent1: #c8a96e; /* dorado */
+    --accent2: #7b9ea8; /* azul grisáceo */
+    --accent3: #a07898; /* violeta */
+    --accent4: #7aab88; /* verde */
+    --accent5: #c87878; /* rojo */
+    --accent6: #8888c8; /* indigo */
+    --text: #e8e4dc;
+    --text-dim: #8888a0;
+    --text-bright: #f5f0e8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 60px 40px 40px;
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(200,169,110,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .header-label {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    color: var(--text-bright);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--accent1);
+  }
+
+  .header-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* ── LAYOUT PRINCIPAL ── */
+  .map-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── CENTRO: ROMERÍA ── */
+  .center-node {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 48px;
+  }
+
+  .romeria-node {
+    background: linear-gradient(135deg, #1a1510 0%, #120f0a 100%);
+    border: 2px solid var(--accent1);
+    border-radius: 4px;
+    padding: 28px 48px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 0 60px rgba(200,169,110,0.15), 0 0 120px rgba(200,169,110,0.05);
+  }
+
+  .romeria-node::before {
+    content: '◈';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg);
+    padding: 0 8px;
+    color: var(--accent1);
+    font-size: 16px;
+  }
+
+  .romeria-node .film-title {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 26px;
+    color: var(--accent1);
+    display: block;
+  }
+
+  .romeria-node .film-meta {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  /* ── EJES TRANSVERSALES ── */
+  .ejes-section {
+    margin-bottom: 56px;
+  }
+
+  .section-title {
+    font-size: 9px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .ejes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .eje-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent1);
+    padding: 16px;
+    border-radius: 2px;
+  }
+
+  .eje-num {
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--accent1);
+    margin-bottom: 6px;
+  }
+
+  .eje-title {
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    color: var(--text-bright);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .eje-desc {
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* ── CLASES ── */
+  .clases-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .clase-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .clase-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .clase-num {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .clase-tema {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--text-bright);
+  }
+
+  .clase-body {
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+  }
+
+  /* Columnas variables por clase */
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .cols-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .cols-1 { grid-template-columns: 1fr; }
+
+  @media (max-width: 900px) {
+    .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 900px) and (max-width: 1200px) {
+    .cols-3, .cols-4 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ── TEXTO CARD ── */
+  .texto-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .texto-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .texto-num {
+    font-size: 8px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .texto-info { flex: 1; }
+
+  .texto-autor {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .texto-titulo {
+    font-family: 'Fraunces', serif;
+    font-size: 12px;
+    color: var(--text-bright);
+    line-height: 1.3;
+  }
+
+  .texto-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* ── CONCEPTO PILL ── */
+  .concepto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .concepto-nombre {
+    font-size: 10px;
+    color: var(--text-bright);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .concepto-def {
+    font-size: 9px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .concepto-sep {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  /* ── ROMERÍA APLICACIÓN ── */
+  .rom-box {
+    background: rgba(200,169,110,0.04);
+    border: 1px solid rgba(200,169,110,0.2);
+    border-left: 3px solid var(--accent1);
+    padding: 12px 14px;
+    margin-top: 8px;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .rom-label {
+    font-size: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 6px;
+  }
+
+  .rom-text {
+    font-size: 9px;
+    color: rgba(232,228,220,0.7);
+    line-height: 1.6;
+  }
+
+  /* ── SÍNTESIS ── */
+  .sintesis-card {
+    background: var(--card);
+    border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 2px;
+    padding: 20px;
+  }
+
+  .sintesis-label {
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 10px;
+  }
+
+  .sintesis-text {
+    font-size: 10px;
+    color: var(--text-dim);
+    line-height: 1.8;
+  }
+
+  .sintesis-text strong {
+    color: var(--text);
+  }
+
+  /* ── CONEXIONES ── */
+  .conexiones-section {
+    margin-top: 56px;
+  }
+
+  .conexiones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .conexion-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 18px;
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .conexion-autores {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .autor-tag {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 1px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .conexion-flecha {
+    font-size: 14px;
+    color: var(--text-dim);
+  }
+
+  .conexion-concepto {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 12px;
+    color: var(--accent1);
+    margin-bottom: 8px;
+  }
+
+  .conexion-desc {
+    font-size: 9px;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* Colores por clase/acento */
+  .c1 { color: var(--accent1); border-color: rgba(200,169,110,0.3); }
+  .c2 { color: var(--accent2); border-color: rgba(123,158,168,0.3); }
+  .c3 { color: var(--accent3); border-color: rgba(160,120,152,0.3); }
+  .c4 { color: var(--accent4); border-color: rgba(122,171,136,0.3); }
+  .c5 { color: var(--accent5); border-color: rgba(200,120,120,0.3); }
+  .c6 { color: var(--accent6); border-color: rgba(136,136,200,0.3); }
+
+  .tag-c1 { background: rgba(200,169,110,0.1); color: var(--accent1); border: 1px solid rgba(200,169,110,0.3); }
+  .tag-c2 { background: rgba(123,158,168,0.1); color: var(--accent2); border: 1px solid rgba(123,158,168,0.3); }
+  .tag-c3 { background: rgba(160,120,152,0.1); color: var(--accent3); border: 1px solid rgba(160,120,152,0.3); }
+  .tag-c4 { background: rgba(122,171,136,0.1); color: var(--accent4); border: 1px solid rgba(122,171,136,0.3); }
+  .tag-c5 { background: rgba(200,120,120,0.1); color: var(--accent5); border: 1px solid rgba(200,120,120,0.3); }
+  .tag-c6 { background: rgba(136,136,200,0.1); color: var(--accent6); border: 1px solid rgba(136,136,200,0.3); }
+
+  .clase-border-c1 { border-top: 3px solid var(--accent1); }
+  .clase-border-c2 { border-top: 3px solid var(--accent2); }
+  .clase-border-c3 { border-top: 3px solid var(--accent3); }
+  .clase-border-c4 { border-top: 3px solid var(--accent4); }
+  .clase-border-c5 { border-top: 3px solid var(--accent5); }
+  .clase-border-c6 { border-top: 3px solid var(--accent6); }
+
+  .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 6px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+  }
+
+  /* Divider decorativo */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 32px 0;
+  }
+
+  .full-col {
+    grid-column: 1 / -1;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-label">Mapa Conceptual · TEM · FADU-UBA</div>
+  <h1>Textos, Espacio, Mirada<br><em>y Romería</em></h1>
+  <div class="header-sub">Carla Simón, 2025 · 14 textos · 6 clases · 7 ejes transversales</div>
+</div>
+
+<div class="map-container">
+
+  <!-- CENTRO: ROMERÍA -->
+  <div class="center-node">
+    <div class="romeria-node">
+      <span class="film-title">Romería</span>
+      <span class="film-meta">Carla Simón · 2025 · Eje articulador de todos los textos</span>
+    </div>
+  </div>
+
+  <!-- EJES TRANSVERSALES -->
+  <div class="ejes-section">
+    <div class="section-title">Postura de la cátedra — Ejes transversales</div>
+    <div class="ejes-grid">
+      <div class="eje-card">
+        <div class="eje-num">EJE 01</div>
+        <div class="eje-title">El espectador como "completador"</div>
+        <div class="eje-desc">El audiovisual se construye en fragmentos que el espectador completa con su propio imaginario. No es receptor pasivo sino "compañero de viaje".</div>
+      </div>
+      <div class="eje-card">
+        <div class="eje-num">EJE 02</div>
+        <div class="eje-title">Sentido ≠ Significación</div>
+        <div class="eje-desc">La significación es una referencia cerrada. El Sentido es polisémico, mágico y abierto: involucra sensaciones, percepciones, emociones. Se vive como revelación.</div>
+      </div>
+      <div class="eje-card">
+        <div class="eje-num">EJE 03</div>
+        <div class="eje-title">Dimensión política: mirada histórica e ideológica</div>
+        <div class="eje-desc">TEM no es técnica pura. El diseñador orienta su discurso con enfoque ideológico: descolonizar la mirada e interrogar los fines de la vida.</div>
+      </div>
+      <div class="eje-card">
+        <div class="eje-num">EJE 04</div>
+        <div class="eje-title">La poética como algo incopiable</div>
+        <div class="eje-desc">Podés copiar una estética. No podés copiar una poética: nace de lo vivido, jugado y creído por el autor. Por eso es única e intransferible.</div>
+      </div>
+      <div class="eje-card">
+        <div class="eje-num">EJE 05</div>
+        <div class="eje-title">La recuperación del "Entre"</div>
+        <div class="eje-desc">Las ficciones propias no son autobiografía literal sino la recuperación del "entre": el aire entre cosas, personas y vínculos. Ahí habita la complejidad.</div>
+      </div>
+      <div class="eje-card">
+        <div class="eje-num">EJE 06</div>
+        <div class="eje-title">Los 7 elementos: el alfabeto audiovisual</div>
+        <div class="eje-desc">Espacio · Tiempo · Luz · Sonido · Objeto · Palabra · Cuerpo. No ilustran una historia: son un sistema integrado donde cada parte es el todo.</div>
+      </div>
+      <div class="eje-card">
+        <div class="eje-num">EJE 07</div>
+        <div class="eje-title">Re-educar la mirada como "des-vivir"</div>
+        <div class="eje-desc">Des-aprender las divisiones mente/cuerpo, forma/contenido. Ser creador exige volver al pensamiento perceptual de la infancia, donde esas separaciones no existían.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CLASES -->
+  <div class="section-title">Programa por clases</div>
+  <div class="clases-wrapper">
+
+    <!-- ── CLASE 1 ── -->
+    <div class="clase-block clase-border-c1">
+      <div class="clase-header">
+        <span class="clase-num">Clase 01</span>
+        <span class="clase-tema" style="color:var(--accent1)">El Sentido</span>
+      </div>
+      <div class="clase-body cols-3">
+
+        <!-- T1 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T1</span>
+            <div class="texto-info">
+              <div class="texto-autor c1">González, Chiqui</div>
+              <div class="texto-titulo">"Pensar en imágenes"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Reeducación / Des-aprender</div>
+              <div class="concepto-def">Distanciarse del binarismo forma/contenido para aprender a contar con imágenes. "Des-vivir" lo aprendido automáticamente.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Imagen tintineante</div>
+              <div class="concepto-def">Imagen que impacta y moviliza al autor; reclama atención capa a capa. Punto de partida de la obra.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Ficciones propias</div>
+              <div class="concepto-def">Relatos basados en hechos de la propia vida que se trasladan a los demás mediante alquimia narrativa.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Disponibilidad interior</div>
+              <div class="concepto-def">Actitud abierta a lo inesperado. Fellini: "los imprevistos no forman parte del viaje — son el viaje mismo".</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Lo particular → lo universal</div>
+              <div class="concepto-def">Conectar con lo propio es el único camino hacia lo universal. Lo universal es lo arcaico y profundo, nunca lo genérico.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">Simón des-aprende el relato oficial familiar. Las fotos y cartas son su "imagen tintineante". Llega a Galicia con preguntas, no con un guion cerrado: eso es la disponibilidad interior de Fellini.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- T2 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T2</span>
+            <div class="texto-info">
+              <div class="texto-autor c1">González, Chiqui</div>
+              <div class="texto-titulo">"Con los chicos para todos"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Infancia como condición humana</div>
+              <div class="concepto-def">No un adulto en potencia ni una etapa biológica, sino una forma de habitar el mundo. La fabricación de sí misma.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Tres temporalidades</div>
+              <div class="concepto-def"><strong>Cronos</strong>: tiempo cronológico adulto. <strong>Aión</strong>: puro presente e intensidad de la infancia. <strong>Kairós</strong>: momento colectivo irrepetible.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Epistemología de la infancia</div>
+              <div class="concepto-def">El niño percibe sin dividir cuerpo y mente. Está más cerca de la complejidad (Morin) que de las oposiciones binarias.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Afecto como dispositivo político</div>
+              <div class="concepto-def">El dispositivo más poderoso del ser humano para transformar la vida; debe repartirse como el pan.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">Las tías: Cronos (historia secuencial y cerrada). Marina: Aión (intensidades del presente). La romería: Kairós. Los actores como padres: el "juego" de Winnicott — crear una realidad alternativa sobre la que trabajar el conflicto.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- T3 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T3</span>
+            <div class="texto-info">
+              <div class="texto-autor c1">González, Chiqui</div>
+              <div class="texto-titulo">"Matrices culturales"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Sentido (polisemia)</div>
+              <div class="concepto-def">Dispositivos sensoriales, emociones, orientación discursiva y razón de ser de la existencia. Categoría articuladora de toda la materia.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Las 3 alas del sentido</div>
+              <div class="concepto-def"><strong>Ala 1:</strong> Ficciones propias del creador. <strong>Ala 2:</strong> Antropología y cultura. <strong>Ala 3:</strong> Lenguaje audiovisual como entramado (7 elementos primarios).</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Matrices culturales</div>
+              <div class="concepto-def">Yacimientos de sentido heredados: juegos, mitos, metáforas. "Correas de significación" que transmigran entre épocas y medios sin vaciarse.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Construir sentido ≠ asignar significación</div>
+              <div class="concepto-def">Construir sentido implica hacer participar al cuerpo. Asignar significación es cerrar el sentido en una referencia conceptual.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">Las 3 alas simultáneas: (1) la Galicia no vivida trasladada en textura y luz fría; (2) el contexto histórico de la heroína y el SIDA; (3) el montaje no lineal como sistema integrado. Nunca explica: apela al temblor.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SÍNTESIS C1 -->
+        <div class="sintesis-card full-col">
+          <div class="sintesis-label">◈ Síntesis Clase 1</div>
+          <div class="sintesis-text">
+            <strong>Romería</strong> practica la reeducación de González (T1): Simón des-aprende el relato oficial familiar para construir sus ficciones propias. Activa la tensión <strong>Cronos/Aión</strong> (T2): las tías tienen la historia ordenada cronológicamente; Marina la recupera desde las intensidades del presente y el rito funciona como Kairós. Las <strong>3 alas del sentido</strong> (T3) se articulan en una unidad: lo propio como alquimia técnica, el contexto histórico como yacimiento cultural, los 7 elementos como sistema integrado. La película no explica qué significa la historia de sus padres — apela al temblor de lo humano. <strong>Eso es construir sentido.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLASE 2 ── -->
+    <div class="clase-block clase-border-c2">
+      <div class="clase-header">
+        <span class="clase-num">Clase 02</span>
+        <span class="clase-tema" style="color:var(--accent2)">Significantes</span>
+      </div>
+      <div class="clase-body cols-2">
+
+        <!-- T4 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T4</span>
+            <div class="texto-info">
+              <div class="texto-autor c2">González, Chiqui</div>
+              <div class="texto-titulo">"Los significantes de la escena"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">7 significantes</div>
+              <div class="concepto-def"><strong>Espacio · Tiempo · Luz · Sonido · Objeto · Palabra · Cuerpo.</strong> Articulamos para construir sentido. Siempre entrelazados; ninguno funciona aislado.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Espectador partícipe</div>
+              <div class="concepto-def">Sujeto activo que conecta piezas y arma el rompecabezas del film. "Compañero de viaje que disfrute extraviándose con nosotros".</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Metáfora / Desplazamiento</div>
+              <div class="concepto-def">La emoción dramática se traslada hacia un elemento concreto para evitar la literalidad. La puerta que cierra en El Padrino.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Objeto metaforizador · Subtexto · Narración sonora</div>
+              <div class="concepto-def">El objeto gana capas de sentido en cada aparición (los caireles de Bleu). Lo no dicho pero sugerido. El sonido construye sentido en igualdad respecto a lo visual (Martel).</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">7 significantes construyen la orfandad sin enunciarla: el diario (objeto metaforizador), la luz gris de Vigo (emoción cromática), el silencio de las tías (subtexto), la casa flotante (identidad suspendida), los cuerpos de los actores (único modo de "ver" a los padres). <strong>Romería es un sistema.</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- T5 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T5</span>
+            <div class="texto-info">
+              <div class="texto-autor c2">Solanas, Fernando "Pino"</div>
+              <div class="texto-titulo">"Dialéctica de la mirada"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Cuadernos-valija / Chamuco</div>
+              <div class="concepto-def">Cuadernos donde se vuelca el "chamuyeo" desordenado diario: imágenes, intuiciones, fragmentos. Tomar la decisión de realizar la obra es más de la mitad del camino.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Dialéctica interior/exterior</div>
+              <div class="concepto-def">La creación alterna entre observar el mundo exterior y retirarse al "capullo" interior. No introspección pasiva: tensión dinámica.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">El tiburón metafórico</div>
+              <div class="concepto-def">La invención poética siempre supera la reproducción literal. Lo abierto a la imaginación satisface más que los medios mecánicos de reproducir lo real.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Imagen-tiempo nacional · Imperialismo estético</div>
+              <div class="concepto-def">Cada cultura tiene su propio ritmo interior. Hollywood impone estructuras que anulan las cinematografías nacionales y sus identidades culturales.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">Simón llega con su chamuco (cartas, fotos, testimonios). No muestra la muerte por SIDA: hay una carta leída y un actor que mira el mar — eso es el tiburón metafórico. Romería tiene el ritmo del duelo, no el de Hollywood. Esa duración es la imagen-tiempo del duelo.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SÍNTESIS C2 -->
+        <div class="sintesis-card full-col">
+          <div class="sintesis-label">◈ Síntesis Clase 2</div>
+          <div class="sintesis-text">
+            González (T4) y Solanas (T5) convergen: <strong>la forma no transporta el contenido — es el contenido.</strong> En Romería los 7 significantes de González y el procedimiento de Solanas son la misma operación. Cuando Simón elige la luz fría de Vigo no está ambientando: esa temperatura es la distancia entre Marina y los padres que nunca pudo conocer. Cuando las tías cambian de tema en lugar de responder, ese silencio es el secreto. La forma y el contenido son una sola cosa.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLASE 3 ── -->
+    <div class="clase-block clase-border-c3">
+      <div class="clase-header">
+        <span class="clase-num">Clase 03</span>
+        <span class="clase-tema" style="color:var(--accent3)">Matrices Culturales</span>
+      </div>
+      <div class="clase-body cols-2">
+
+        <!-- T6 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T6</span>
+            <div class="texto-info">
+              <div class="texto-autor c3">Lakoff, G. & Johnson, M.</div>
+              <div class="texto-titulo">"Metáforas de la vida cotidiana"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Metáfora cognitiva</div>
+              <div class="concepto-def">No es adorno literario: impregna el pensamiento y la acción. Entendemos un tipo de cosa en términos de otra. No hablamos en metáforas — vivimos en ellas.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Sistematicidad · Destacar y ocultar</div>
+              <div class="concepto-def">Si "una discusión es una guerra", todo el sistema es coherente. Toda metáfora ilumina ciertos aspectos y oscurece otros.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Orientacionales · Ontológicas · Metonimia</div>
+              <div class="concepto-def">Organizan conceptos en espacio (arriba/abajo). Tratan abstracciones como objetos físicos. Usan una parte para referirse al todo.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">El viaje es la identidad (metáfora estructural). El diario materializa la memoria (ontológica). Lo que Marina busca siempre está "abajo": cajones, archivo, sótano de la memoria (orientacional). Los actores: personificación radical de lo abstracto.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- T7 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T7</span>
+            <div class="texto-info">
+              <div class="texto-autor c3">Bottero, Mayra</div>
+              <div class="texto-titulo">"El detalle"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">El detalle</div>
+              <div class="concepto-def">Elemento que se desvía de lo esperable y se rebela del paradigma causa-consecuencia. Pequeña desobediencia perceptiva. Imán-imagen.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Vínculo ausente</div>
+              <div class="concepto-def">El detalle genera una pregunta sobre una relación humana presentada en su ausencia. En esa pregunta puede suceder una historia.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Coleccionistas de imágenes</div>
+              <div class="concepto-def">Las historias nacen de imágenes concretas observadas, nunca de conceptos abstractos. Buscar originalidad en una hoja en blanco es "suicidio creativo".</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Emoción como lectura universal</div>
+              <div class="concepto-def">La única lectura válida y universal de la imagen. "El concepto nunca es anterior, la imagen es la emoción".</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">Arranca de un detalle material: la caligrafía de una carta, una foto donde los padres son más jóvenes que Marina ahora. Simón los sostiene más tiempo del necesario — ese exceso de duración es la pregunta de Bottero hecha imagen: ¿dónde están estos vínculos?</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- T8 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T8</span>
+            <div class="texto-info">
+              <div class="texto-autor c3">Montes, Graciela</div>
+              <div class="texto-titulo">"La frontera indómita"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Tercera zona / Lugar potencial (Winnicott)</div>
+              <div class="concepto-def">Espacio de tránsito entre subjetividad y mundo objetivo donde se instalan el juego, el arte y la cultura. Zona siempre en elaboración.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Frontera indómita</div>
+              <div class="concepto-def">Territorio independiente donde se construye la significación propia. Donde el sujeto se siente realmente vivo.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Tres fantasmas</div>
+              <div class="concepto-def"><strong>Escolarización</strong> (la vuelve útil), <strong>frivolidad</strong> (la hace cómoda), <strong>mercado</strong> (la convierte en producto). Amenazan domesticar el arte.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">La obra manda sobre el artista</div>
+              <div class="concepto-def">El territorio imaginario tiene sus propias leyes; la obra se vale del artista para realizarse, no al revés.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">La película es ella misma una frontera indómita: ni subjetividad pura ni mundo exterior, resistente a ser domesticada por la explicación. Usar actores para encarnar a los padres es el juego en su sentido más profundo: crear una realidad alternativa sobre la que trabajar lo que la realidad concreta no puede resolver.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- T9+T10 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T9·T10</span>
+            <div class="texto-info">
+              <div class="texto-autor c3">Segato / Quijano · Machado Araoz</div>
+              <div class="texto-titulo">"Colonialidad del poder" + "Potosí, el origen"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Colonialidad del poder (Quijano)</div>
+              <div class="concepto-def">Patrón global que no se desarticuló con las independencias; opera sobre la explotación del trabajo, la subjetividad y el conocimiento.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Eurocentrismo · Racismo epistémico</div>
+              <div class="concepto-def">Jerarquiza sujetos y saberes: civilizado/primitivo, científico/mágico. No es neutralidad científica sino gesto colonial.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Principio Potosí · Ego conqueror</div>
+              <div class="concepto-def">Lógica generativa de la modernidad: aleación entre tecnología de la guerra y racionalidad de la acumulación desde el siglo XVI.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Mineralización del humano · Giro descolonial</div>
+              <div class="concepto-def">Incapacidad inducida de sentir ante la devastación. Subversión epistémica: recuperación de pistas canceladas hacia una historia diferente. Bien Vivir.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">La historia de los padres fue cancelada por el estigma del SIDA — colonialidad doméstica de la subjetividad. Simón realiza un giro descolonial al recuperar esa memoria obstruida. La cámara no extrae, no acelera, no rentabiliza el dolor — es un acto contra la mineralización de la mirada.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SÍNTESIS C3 -->
+        <div class="sintesis-card full-col">
+          <div class="sintesis-label">◈ Síntesis Clase 3</div>
+          <div class="sintesis-text">
+            Romería activa los cuatro marcos simultáneamente. <strong>Lakoff & Johnson (T6):</strong> el viaje es la identidad; el diario materializa la memoria; los actores personifican la ausencia. <strong>Bottero (T7):</strong> la caligrafía de una carta activa la pregunta sobre un vínculo ausente; la observación en capas se convierte en la estructura del montaje. <strong>Montes (T8):</strong> frontera indómita donde los actores encarnan el juego profundo (Winnicott/Pavlovsky). <strong>Segato + Machado Araoz (T9+T10):</strong> giro descolonial al recuperar la memoria cancelada; cámara que no extrae ni acelera — resistencia formal contra la mineralización de la mirada.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLASE 4 ── -->
+    <div class="clase-block clase-border-c4">
+      <div class="clase-header">
+        <span class="clase-num">Clase 04</span>
+        <span class="clase-tema" style="color:var(--accent4)">Cuerpo</span>
+      </div>
+      <div class="clase-body cols-1">
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T11</span>
+            <div class="texto-info">
+              <div class="texto-autor c4">Le Breton, David</div>
+              <div class="texto-titulo">"Antropología del cuerpo y modernidad"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;">
+              <div class="concepto">
+                <div class="concepto-nombre">Holismo medieval</div>
+                <div class="concepto-def">Cuerpo amalgamado con la comunidad y el cosmos. Cuerpo grotesco (Bajtín): colectivo, abierto, desbordante, sin demarcación.</div>
+              </div>
+              <div class="concepto">
+                <div class="concepto-nombre">Factor de individuación</div>
+                <div class="concepto-def">La modernidad convierte al cuerpo en frontera precisa que marca la diferencia entre un hombre y otro. Vesalio → Descartes (dualismo cartesiano).</div>
+              </div>
+              <div class="concepto">
+                <div class="concepto-nombre">Borramiento ritualizado</div>
+                <div class="concepto-def">Ritos cotidianos que mantienen el cuerpo en presencia-ausencia. El cuerpo diferente (enfermo, anciano) irrumpe y vuelve visible lo que la norma quiere invisible.</div>
+              </div>
+              <div class="concepto">
+                <div class="concepto-nombre">Cuerpo alter ego · Comunidad perdida</div>
+                <div class="concepto-def">Desde los 60: el cuerpo como socio privilegiado. La búsqueda de un "cuerpo perdido" es la búsqueda de una comunidad perdida.</div>
+              </div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">Simón filma el cuerpo como condición del espacio: nadie "tiene" un cuerpo en el film, todos son sus cuerpos en relación. El desorden físico colectivo de la fiesta construye el cuerpo grotesco de Bajtín sin nombrarlo. La niña: su cuerpo empieza a diferenciarse del grupo — Simón marca ese pasaje con planos subjetivos que solo le corresponden a ella mientras los adultos siguen filmados en conjunto.</div>
+            </div>
+          </div>
+        </div>
+        <div class="sintesis-card">
+          <div class="sintesis-label">◈ Síntesis Clase 4</div>
+          <div class="sintesis-text">Le Breton describe dos regímenes del cuerpo: <strong>el holismo medieval</strong> donde el cuerpo está amalgamado con la comunidad, y <strong>la modernidad</strong> que lo convierte en factor de individuación. Romería muestra ese pasaje en proceso: el cuerpo colectivo de la romería y el cuerpo de la niña que empieza a percibir el espacio desde sí misma. Simón no explica ese pasaje — lo construye formalmente con la decisión de cámara. El texto habla de cuerpos; <strong>la película es un cuerpo colectivo que el espectador habita.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLASE 5 ── -->
+    <div class="clase-block clase-border-c5">
+      <div class="clase-header">
+        <span class="clase-num">Clase 05</span>
+        <span class="clase-tema" style="color:var(--accent5)">Semillas Inmortales</span>
+      </div>
+      <div class="clase-body cols-2">
+
+        <!-- T12 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T12</span>
+            <div class="texto-info">
+              <div class="texto-autor c5">Balló, J. & Pérez, X.</div>
+              <div class="texto-titulo">"Semillas inmortales"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Semilla inmortal</div>
+              <div class="concepto-def">No la historia que se repite, sino el modo en que cada obra la hace sentir nueva. Originalidad como vuelta al origen arcaico.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Las 8 semillas</div>
+              <div class="concepto-def">Búsqueda del tesoro (Jasón) · Retorno al hogar (Odisea) · Fundación de patria (Eneida) · El intruso benefactor (Mesías) · El laberinto (Kafka) · La venganza (Orestíada) · Amor prohibido (Romeo y Julieta) · Ascensión por el amor (Cenicienta)</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">MacGuffin (Hitchcock)</div>
+              <div class="concepto-def">Pretexto argumental cuya naturaleza es irrelevante para el espectador pero indispensable para poner en marcha la acción.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text"><strong>Odisea:</strong> viajera amnésica que busca recuperar identidad fragmentada. <strong>MacGuffin:</strong> las cartas y fotos como pretexto de un itinerario espiritual. <strong>Kafka:</strong> las tías como Castillo — la verdad presente pero siempre diferida. <strong>Romeo y Julieta:</strong> el amor filial prohibido por el estigma. La semilla no es el drama que se repite: es el modo en que Simón lo hace sentir absolutamente nuevo.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- T13 -->
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T13</span>
+            <div class="texto-info">
+              <div class="texto-autor c5">Balló, Jordi</div>
+              <div class="texto-titulo">"Imágenes del silencio"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div class="concepto">
+              <div class="concepto-nombre">Motivo visual · Pensamiento en marcha</div>
+              <div class="concepto-def">Segmento significante que produce suspensión contemplativa. El relato se detiene y el espectador es convocado a ver, no a seguir. (Godard) Los motivos son rastros de un pensamiento que cada obra renueva.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">Sucesión kantiana</div>
+              <div class="concepto-def">El creador bebe de la misma fuente que sus predecesores sin imitarlos. La tradición garantiza la originalidad.</div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">5 motivos visuales</div>
+              <div class="concepto-def">La mujer en la ventana · La Piedad · La mujer delante del espejo · El horizonte/paisaje · El ritual como motivo</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text"><strong>Ventana:</strong> Marina mira a través de cristales — la frontera de su deseo. <strong>Piedad:</strong> la directora sosteniendo la memoria de sus padres. <strong>Espejo:</strong> mirar a la actriz-madre = mirarse a sí misma (Lacan). <strong>Paisaje:</strong> el Atlántico de Vigo como presencia moral activa, no telón de fondo. <strong>Sucesión kantiana en práctica.</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SÍNTESIS C5 -->
+        <div class="sintesis-card full-col">
+          <div class="sintesis-label">◈ Síntesis Clase 5</div>
+          <div class="sintesis-text">
+            Balló & Pérez (T12): la originalidad no es novedad sino vuelta al origen — el cine actualiza semillas inmortales. Balló (T13): los motivos visuales son "pensamiento en marcha" — la forma no transporta el contenido, es el contenido. En Romería las dos operaciones son simultáneas y se refuerzan. T12: Simón activa varias semillas sin nombrarse ninguna (Odisea + MacGuffin + Kafka + Romeo y Julieta). T13: los cinco motivos aparecen en la película sin ser ilustrados. <strong>Ninguno necesita ser nombrado: el espectador los completa con su propia memoria visual.</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CLASE 6 ── -->
+    <div class="clase-block clase-border-c6">
+      <div class="clase-header">
+        <span class="clase-num">Clase 06</span>
+        <span class="clase-tema" style="color:var(--accent6)">Amor Romántico</span>
+      </div>
+      <div class="clase-body cols-1">
+        <div class="texto-card">
+          <div class="texto-header">
+            <span class="texto-num">T14</span>
+            <div class="texto-info">
+              <div class="texto-autor c6">Illouz, Eva</div>
+              <div class="texto-titulo">"El consumo de la utopía romántica"</div>
+            </div>
+          </div>
+          <div class="texto-body">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+              <div class="concepto">
+                <div class="concepto-nombre">Campo colectivo · Capitalismo tardío</div>
+                <div class="concepto-def">El amor romántico: utopía que suspende divisiones de clase + mecanismo de reproducción de la dominación. Ambas cosas a la vez.</div>
+              </div>
+              <div class="concepto">
+                <div class="concepto-nombre">Mapas cognitivos · Visualización del romance</div>
+                <div class="concepto-def">El cine construyó esquemas de comportamiento romántico que los individuos aplican a la vida real. Los adolescentes copiaban del cine cómo besar, cómo seducir (Blumer).</div>
+              </div>
+              <div class="concepto">
+                <div class="concepto-nombre">Amor a primera vista vs. amor realista · Liminalidad</div>
+                <div class="concepto-def">Tensión irresuelta entre excitación/aventura (deslegitimado pero elegido) y comodidad/compatibilidad. Liminalidad: suspensión de normas y roles donde el afecto puede mostrarse sin mediación.</div>
+              </div>
+            </div>
+            <div class="concepto-sep"></div>
+            <div class="concepto">
+              <div class="concepto-nombre">El simulacro como instrumento de autenticidad</div>
+              <div class="concepto-def">El sujeto posmoderno actúa bajo códigos del romance siendo consciente de su naturaleza fabricada. La "copia" no reemplaza al referente — lo crea por primera vez.</div>
+            </div>
+            <div class="rom-box">
+              <div class="rom-label">◈ en Romería</div>
+              <div class="rom-text">La romería: utopía del afecto colectivo fuera del mercado. Simón trabaja <em>contra</em> la visualización del romance: actores no profesionales, cámara en mano, luz natural. Las tías defienden el modelo realista de Illouz; Marina se aferra al idealista. Usar actores para encarnar a los padres es un simulacro explícito que produce la única autenticidad posible.</div>
+            </div>
+          </div>
+        </div>
+        <div class="sintesis-card">
+          <div class="sintesis-label">◈ Síntesis Clase 6</div>
+          <div class="sintesis-text">
+            Illouz describe cómo el amor romántico se codifica en imágenes colectivas bajo el capitalismo tardío. Tres tensiones de Illouz practicadas por Simón: (1) <strong>Utopía vs. dominación</strong>: la romería es el espacio donde el afecto existe fuera del mercado. (2) <strong>Visualización vs. anti-visualización</strong>: donde Hollywood construyó mapas cognitivos con primeros planos y estrellas, Simón trabaja en sentido contrario. (3) <strong>Idealista vs. realista</strong>: las tías eligen la comodidad; Marina, la intensidad. El concepto más productivo: el <strong>simulacro</strong> — la "copia" crea el referente por primera vez.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- fin clases -->
+
+  <div class="divider"></div>
+
+  <!-- CONEXIONES ENTRE AUTORES -->
+  <div class="conexiones-section">
+    <div class="section-title">Conexiones entre autores — Ideas que se cruzan</div>
+    <div class="conexiones-grid">
+
+      <div class="conexion-card">
+        <div class="conexion-autores">
+          <span class="autor-tag tag-c1">González T3</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c3">Lakoff & Johnson T6</span>
+        </div>
+        <div class="conexion-concepto">La metáfora como estructura, no como adorno</div>
+        <div class="conexion-desc">González dice que lo propio se desplaza hacia significantes del lenguaje (luz, espacio, montaje). Lakoff & Johnson: vivimos en metáforas, no hablamos de ellas sino dentro de ellas. En la práctica: las decisiones formales de Simón son metáforas estructurales.</div>
+      </div>
+
+      <div class="conexion-card">
+        <div class="conexion-autores">
+          <span class="autor-tag tag-c2">Solanas T5</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c3">Bottero T7</span>
+        </div>
+        <div class="conexion-concepto">Historias nacidas de imágenes concretas, nunca de conceptos</div>
+        <div class="conexion-desc">Solanas: la invención de la imagen como creación de una realidad nueva desde la mirada propia. Bottero: el creador como coleccionista de imágenes. Los dos rechazan la originalidad como novedad absoluta.</div>
+      </div>
+
+      <div class="conexion-card">
+        <div class="conexion-autores">
+          <span class="autor-tag tag-c3">Segato T9</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c3">Machado Araoz T10</span>
+        </div>
+        <div class="conexion-concepto">Colonialidad: ángulos complementarios</div>
+        <div class="conexion-desc">Segato/Quijano: colonialidad del poder como patrón epistémico que cancela memorias y subjetividades. Machado Araoz: colonialidad como expropiación material y mineralización del sentir. Juntos: lo que el sistema no deja narrar + lo que convierte en invisible = dos caras del mismo proceso.</div>
+      </div>
+
+      <div class="conexion-card">
+        <div class="conexion-autores">
+          <span class="autor-tag tag-c1">González T2</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c3">Montes T8</span>
+        </div>
+        <div class="conexion-concepto">Juego e infancia como espacio de resistencia</div>
+        <div class="conexion-desc">González: el juego crea un espacio transicional donde se construyen realidades alternativas (Winnicott). Montes: el territorio imaginario del juego tiene autonomía propia y se opone a los tres fantasmas. Las dos coinciden: el arte no es catarsis — es construcción con sus propias leyes.</div>
+      </div>
+
+      <div class="conexion-card">
+        <div class="conexion-autores">
+          <span class="autor-tag tag-c1">González T1·T3</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c2">Solanas T5</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c5">Balló T13</span>
+        </div>
+        <div class="conexion-concepto">La forma es el contenido</div>
+        <div class="conexion-desc">González: inseparabilidad forma/contenido. Solanas: la imagen como no-reproducción de lo real. Balló: los motivos son "pensamiento en marcha" y la forma es el argumento. En Romería: la luz fría de Vigo no ambienta la orfandad — es la orfandad.</div>
+      </div>
+
+      <div class="conexion-card">
+        <div class="conexion-autores">
+          <span class="autor-tag tag-c1">González T3</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c5">Balló & Pérez T12</span>
+        </div>
+        <div class="conexion-concepto">Matrices culturales = Semillas inmortales</div>
+        <div class="conexion-desc">González: las matrices son yacimientos de sentido heredados que transmigran entre épocas y medios. Balló & Pérez: el cine recrea argumentos clásicos dotándolos de lenguaje contemporáneo. Los dos: la originalidad no es novedad — es vuelta al origen.</div>
+      </div>
+
+      <div class="conexion-card">
+        <div class="conexion-autores">
+          <span class="autor-tag tag-c3">Lakoff & Johnson T6</span>
+          <span class="conexion-flecha">↔</span>
+          <span class="autor-tag tag-c2">González T4</span>
+        </div>
+        <div class="conexion-concepto">Metonimia = Desplazamiento / Objeto metaforizador</div>
+        <div class="conexion-desc">La metonimia en Lakoff & Johnson y el desplazamiento/objeto metaforizador en González son operaciones equivalentes: usar una parte para que el espectador complete el todo, trasladar la emoción a un objeto para no nombrarla directamente. El diario de la madre en Romería.</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- fin map-container -->
+
+<div class="footer">
+  TEM — Textos · Espacio · Mirada &nbsp;·&nbsp; 14 textos · 6 clases · 7 ejes · Romería (Carla Simón, 2025)
+</div>
+
+</body>
+</html>
